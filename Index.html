@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Check</title>
+<style>
+    body {
+        margin: 0;
+        font-family: monospace;
+        background: black;
+        color: #00ff9d;
+        text-align: center;
+    }
+
+    .screen {
+        margin-top: 80px;
+    }
+
+    .box {
+        margin: 20px auto;
+        width: 80%;
+        max-width: 500px;
+        padding: 20px;
+        border: 1px solid #00ff9d;
+        border-radius: 10px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        background: black;
+        color: #00ff9d;
+        border: 1px solid #00ff9d;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #00ff9d;
+        color: black;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .glitch {
+        animation: glitch 0.3s infinite;
+    }
+
+    @keyframes glitch {
+        0% { transform: translate(0); }
+        25% { transform: translate(2px, -2px); }
+        50% { transform: translate(-2px, 2px); }
+        75% { transform: translate(2px, 2px); }
+        100% { transform: translate(0); }
+    }
+
+    /* 🎨 CHANGED COLOR HERE */
+    .final {
+        font-size: 20px;
+        color: #ff4fd8;  /* neon pink */
+        margin-top: 30px;
+        white-space: pre-line;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="screen">
+
+    <h2>System Diagnostic Tool v2.1</h2>
+
+    <div class="box" id="step1">
+        <p>Scanning memory modules...</p>
+        <button onclick="beep(); next(1)">Run Scan</button>
+    </div>
+
+    <div class="box hidden" id="step2">
+        <p>Unusual data pattern detected.</p>
+        <button onclick="beep(); next(2)">Inspect</button>
+    </div>
+
+    <div class="box hidden" id="step3">
+        <p>Hidden file found: "unknown_message.dat"</p>
+        <button onclick="beep(); next(3)">Open File</button>
+    </div>
+
+    <div class="box hidden" id="step4">
+        <p class="glitch">Decrypting...</p>
+        <button onclick="beep(); reveal()">Decrypt</button>
+    </div>
+
+    <div class="box hidden" id="final">
+        <div class="final" id="text"></div>
+    </div>
+
+</div>
+
+<script>
+function next(n){
+    document.getElementById("step"+n).classList.add("hidden");
+    document.getElementById("step"+(n+1)).classList.remove("hidden");
+}
+
+/* 🔊 SOUND EFFECT */
+function beep(){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "square";
+    osc.frequency.value = 600;
+
+    gain.gain.value = 0.05;
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.08);
+}
+
+function reveal(){
+    document.getElementById("step4").classList.add("hidden");
+    document.getElementById("final").classList.remove("hidden");
+
+    /* 🔊 FINAL SOUND (softer + longer) */
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.value = 440;
+
+    gain.gain.value = 0.06;
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+
+    const msg =
+`ACCESS GRANTED...
+
+IDENTITY DETECTED: DEEPTHI CU
+
+You were not supposed to find this file...
+
+But since you did...
+
+Today is not an ordinary day in the system logs.
+
+A very important update exists in the database:
+
+HAPPY BIRTHDAY DEEPTHI 🎉💗
+
+Wishing you a day filled with happiness, peace, laughter, and everything you truly deserve.
+You are truly special.`;
+
+    typeWriter(msg);
+}
+
+function typeWriter(text){
+    let i = 0;
+    const el = document.getElementById("text");
+
+    function run(){
+        if(i < text.length){
+            el.innerHTML += text[i] === "\n" ? "<br>" : text[i];
+            i++;
+            setTimeout(run, 35);
+        }
+    }
+    run();
+}
+</script>
+
+</body>
+</html>
